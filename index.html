@@ -1289,4 +1289,331 @@
         btn.classList.add("star-lit");
         btn.querySelector("svg").setAttribute("fill", "currentColor");
 
-        if (litStars.has(0) && litStars.has(1)) constLine1.classList.add("
+        if (litStars.has(0) && litStars.has(1)) constLine1.classList.add("drawn");
+        if (litStars.has(1) && litStars.has(2)) constLine2.classList.add("drawn");
+
+        const notes = [523.25, 659.25, 783.99];
+        playChimeNote(notes[idx], 0.08, 2.0);
+
+        const rect = btn.getBoundingClientRect();
+        spawnSparks(rect.left + rect.width / 2, rect.top + rect.height / 2, 24);
+
+        const card = document.createElement("div");
+        card.className = "w-full max-w-lg px-5 py-3 rounded-2xl glass-gold font-serif italic text-lg sm:text-xl text-gold/95 phrase-animate";
+        card.textContent = phrase;
+        starWords.appendChild(card);
+
+        if (litStars.size === CONFIG.constellationPhrases.length) {
+          starsFinalMsg.classList.remove("opacity-0");
+        }
+      });
+
+      starsRow.appendChild(btn);
+    });
+
+    // Сургучный конверт и салют
+    const waxSealBtn = document.getElementById("wax-seal-btn");
+    const letterDrawer = document.getElementById("letter-drawer");
+    const sealHint = document.getElementById("seal-hint");
+    let letterOpen = false;
+
+    waxSealBtn.addEventListener("click", () => {
+      letterOpen = !letterOpen;
+      waxSealBtn.classList.toggle("broken", letterOpen);
+      letterDrawer.classList.toggle("open", letterOpen);
+      sealHint.textContent = letterOpen
+        ? "Нажми на печать ещё раз, чтобы свернуть письмо."
+        : "Нажми на золотую печать, чтобы распечатать письмо.";
+
+      if (letterOpen) {
+        playChimeNote(587.33, 0.07, 1.8);
+        const rect = waxSealBtn.getBoundingClientRect();
+        spawnSparks(rect.left + rect.width / 2, rect.top + rect.height / 2, 30);
+      }
+    });
+
+    document.getElementById("fireworks-btn").addEventListener("click", () => {
+      triggerFullScreenFireworks();
+    });
+
+    // Полноэкранный многослойный салют с ракетами, боке и плашкой пожелания
+    const celebrationOverlay = document.getElementById("celebration-overlay");
+    const celebrationCanvas = document.getElementById("celebration-canvas");
+    const celebrationCtx = celebrationCanvas.getContext("2d");
+    const celebrationBanner = document.getElementById("celebration-banner");
+
+    let fwRockets = [];
+    let fwParticles = [];
+    let fwBokeh = [];
+    let fwFlash = 0;
+    let fwRafId = null;
+    let fwEndTime = 0;
+    let fwBannerTimer = null;
+
+    function resizeCelebrationCanvas() {
+      celebrationCanvas.width = window.innerWidth;
+      celebrationCanvas.height = window.innerHeight;
+    }
+
+    function createRocket(targetX, targetY) {
+      const startX = celebrationCanvas.width * (0.15 + Math.random() * 0.7);
+      const startY = celebrationCanvas.height + 16;
+      const dx = (targetX ?? celebrationCanvas.width * (0.2 + Math.random() * 0.6)) - startX;
+      const dy = (targetY ?? celebrationCanvas.height * (0.18 + Math.random() * 0.32)) - startY;
+      const frames = 38 + Math.floor(Math.random() * 14);
+      fwRockets.push({
+        x: startX,
+        y: startY,
+        vx: dx / frames,
+        vy: dy / frames,
+        life: frames,
+        color: Math.random() < 0.65 ? "#e6c78c" : "#b8dcff",
+      });
+    }
+
+    function burstFirework(x, y) {
+      const palettes = [
+        ["#fff3d1", "#e6c78c", "#c99646"],
+        ["#e8f4ff", "#a9d4ff", "#e6c78c"],
+        ["#ffe6c7", "#f2b880", "#f7f2ea"],
+      ];
+      const palette = palettes[Math.floor(Math.random() * palettes.length)];
+      const count = 68;
+      fwFlash = Math.max(fwFlash, 0.14);
+
+      for (let i = 0; i < count; i++) {
+        const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.18;
+        const speed = 1.6 + Math.random() * 5.2;
+        fwParticles.push({
+          x,
+          y,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed,
+          alpha: 1,
+          decay: 0.011 + Math.random() * 0.012,
+          size: 1.4 + Math.random() * 2.4,
+          color: palette[i % palette.length],
+          trail: [],
+        });
+      }
+    }
+
+    function animateFireworks() {
+      const now = performance.now();
+      celebrationCtx.clearRect(0, 0, celebrationCanvas.width, celebrationCanvas.height);
+
+      if (fwFlash > 0.005) {
+        celebrationCtx.fillStyle = `rgba(230, 199, 140, ${fwFlash})`;
+        celebrationCtx.fillRect(0, 0, celebrationCanvas.width, celebrationCanvas.height);
+        fwFlash *= 0.88;
+      }
+
+      for (const b of fwBokeh) {
+        b.r += 0.35;
+        b.alpha *= 0.985;
+        const g = celebrationCtx.createRadialGradient(b.x, b.y, 2, b.x, b.y, b.r);
+        g.addColorStop(0, `rgba(230, 199, 140, ${b.alpha})`);
+        g.addColorStop(1, "rgba(230, 199, 140, 0)");
+        celebrationCtx.fillStyle = g;
+        celebrationCtx.beginPath();
+        celebrationCtx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
+        celebrationCtx.fill();
+      }
+      fwBokeh = fwBokeh.filter((b) => b.alpha > 0.015);
+
+      for (let i = fwRockets.length - 1; i >= 0; i--) {
+        const r = fwRockets[i];
+        r.x += r.vx;
+        r.y += r.vy;
+        r.life -= 1;
+
+        celebrationCtx.beginPath();
+        celebrationCtx.arc(r.x, r.y, 2.4, 0, Math.PI * 2);
+        celebrationCtx.fillStyle = r.color;
+        celebrationCtx.fill();
+
+        if (r.life <= 0) {
+          burstFirework(r.x, r.y);
+          fwRockets.splice(i, 1);
+        }
+      }
+
+      for (let i = fwParticles.length - 1; i >= 0; i--) {
+        const p = fwParticles[i];
+        p.trail.push({ x: p.x, y: p.y });
+        if (p.trail.length > 6) p.trail.shift();
+
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vx *= 0.985;
+        p.vy = p.vy * 0.985 + 0.055;
+        p.alpha -= p.decay;
+
+        if (p.trail.length > 1) {
+          celebrationCtx.beginPath();
+          celebrationCtx.moveTo(p.trail[0].x, p.trail[0].y);
+          for (const pt of p.trail) celebrationCtx.lineTo(pt.x, pt.y);
+          celebrationCtx.strokeStyle = p.color;
+          celebrationCtx.globalAlpha = Math.max(0, p.alpha * 0.45);
+          celebrationCtx.lineWidth = p.size * 0.7;
+          celebrationCtx.stroke();
+        }
+
+        celebrationCtx.globalAlpha = Math.max(0, p.alpha);
+        celebrationCtx.beginPath();
+        celebrationCtx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+        celebrationCtx.fillStyle = p.color;
+        celebrationCtx.fill();
+        celebrationCtx.globalAlpha = 1;
+
+        if (p.alpha <= 0) fwParticles.splice(i, 1);
+      }
+
+      if (now < fwEndTime || fwRockets.length > 0 || fwParticles.length > 0) {
+        fwRafId = requestAnimationFrame(animateFireworks);
+      } else {
+        celebrationOverlay.classList.remove("active");
+        fwRafId = null;
+      }
+    }
+
+    function triggerFullScreenFireworks() {
+      resizeCelebrationCanvas();
+      celebrationOverlay.classList.add("active");
+      clearTimeout(fwBannerTimer);
+      celebrationBanner.classList.add("visible");
+      fwBannerTimer = setTimeout(() => {
+        celebrationBanner.classList.remove("visible");
+      }, 2600);
+
+      const notes = [523.25, 659.25, 783.99, 987.77, 1046.5];
+      notes.forEach((freq, i) => {
+        setTimeout(() => {
+          const tx = celebrationCanvas.width * (0.2 + Math.random() * 0.6);
+          const ty = celebrationCanvas.height * (0.18 + Math.random() * 0.34);
+          createRocket(tx, ty);
+          fwBokeh.push({
+            x: tx,
+            y: ty,
+            r: 24,
+            alpha: 0.22,
+          });
+          playChimeNote(freq, 0.06, 2.0);
+        }, i * 320);
+      });
+
+      fwEndTime = performance.now() + 2600;
+      if (!fwRafId) fwRafId = requestAnimationFrame(animateFireworks);
+    }
+
+    // Плавное появление секций при скролле
+    const revealObserver = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("visible");
+          }
+        });
+      },
+      { threshold: 0.12 }
+    );
+    document.querySelectorAll(".reveal").forEach((el) => revealObserver.observe(el));
+
+    // Canvas: снег, боке и искры
+    const snowCanvas = document.getElementById("snow-canvas");
+    const snowCtx = snowCanvas.getContext("2d");
+    let w = 0;
+    let h = 0;
+    let snow = [];
+    let sparks = [];
+
+    function resize() {
+      w = snowCanvas.width = window.innerWidth;
+      h = snowCanvas.height = window.innerHeight;
+    }
+
+    function initSnow() {
+      snow = Array.from({ length: 85 }, () => {
+        const bokeh = Math.random() < 0.22;
+        return {
+          x: Math.random() * w,
+          y: Math.random() * h,
+          r: bokeh ? Math.random() * 5 + 3.5 : Math.random() * 1.9 + 0.6,
+          vy: bokeh ? Math.random() * 0.2 + 0.08 : Math.random() * 0.48 + 0.14,
+          vx: (Math.random() - 0.5) * 0.25,
+          a: bokeh ? Math.random() * 0.16 + 0.05 : Math.random() * 0.55 + 0.18,
+          gold: bokeh || Math.random() < 0.42,
+        };
+      });
+    }
+
+    function spawnSparks(x, y, count = 24) {
+      for (let i = 0; i < count; i++) {
+        const angle = Math.random() * Math.PI * 2;
+        const speed = Math.random() * 3.8 + 1.0;
+        sparks.push({
+          x,
+          y,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed - 0.8,
+          life: 1,
+          decay: Math.random() * 0.018 + 0.012,
+          size: Math.random() * 2.4 + 1.1,
+        });
+      }
+    }
+
+    function animate() {
+      snowCtx.clearRect(0, 0, w, h);
+
+      for (const p of snow) {
+        p.y += p.vy;
+        p.x += p.vx;
+        if (p.y > h + 10) { p.y = -10; p.x = Math.random() * w; }
+        if (p.x > w + 10) p.x = -10;
+        if (p.x < -10) p.x = w + 10;
+
+        snowCtx.beginPath();
+        snowCtx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        snowCtx.fillStyle = p.gold
+          ? `rgba(230, 199, 140, ${p.a})`
+          : `rgba(247, 242, 234, ${p.a})`;
+        snowCtx.fill();
+      }
+
+      for (let i = sparks.length - 1; i >= 0; i--) {
+        const s = sparks[i];
+        s.x += s.vx;
+        s.y += s.vy;
+        s.vy += 0.035;
+        s.life -= s.decay;
+        if (s.life <= 0) {
+          sparks.splice(i, 1);
+          continue;
+        }
+        snowCtx.beginPath();
+        snowCtx.arc(s.x, s.y, s.size, 0, Math.PI * 2);
+        snowCtx.fillStyle = `rgba(230, 199, 140, ${s.life})`;
+        snowCtx.fill();
+      }
+
+      requestAnimationFrame(animate);
+    }
+
+    window.addEventListener("resize", () => {
+      resize();
+      resizeCelebrationCanvas();
+      initSnow();
+      drawFrostLayer();
+    });
+
+    window.addEventListener("load", () => {
+      resize();
+      resizeCelebrationCanvas();
+      initSnow();
+      drawFrostLayer();
+      animate();
+    });
+  </script>
+</body>
+</html>
