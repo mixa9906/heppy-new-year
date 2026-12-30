@@ -370,80 +370,52 @@
     id="music-player"
     class="fixed bottom-4 left-1/2 -translate-x-1/2 sm:bottom-auto sm:top-5 sm:left-auto sm:right-6 sm:translate-x-0 z-40 w-[94%] max-w-[460px] transition-all duration-700"
   >
-    <div class="glass-gold rounded-2xl px-4 py-3 shadow-[0_14px_40px_rgba(0,0,0,0.5)] flex flex-col gap-2.5">
-      <div class="flex items-center justify-between gap-3">
-        <!-- Play/Pause + Эквалайзер + Название -->
-        <div class="flex items-center gap-3 min-w-0 flex-1">
-          <button
-            id="play-pause-btn"
-            type="button"
-            aria-label="Воспроизвести или поставить на паузу"
-            class="w-9 h-9 shrink-0 rounded-full bg-gold/20 border border-gold/45 text-gold flex items-center justify-center hover:bg-gold/30 transition-colors"
-          >
-            <svg id="icon-play" class="w-4 h-4 ml-0.5" fill="currentColor" viewBox="0 0 24 24">
-              <path d="M8 5v14l11-7z" />
-            </svg>
-            <svg id="icon-pause" class="w-4 h-4 hidden" fill="currentColor" viewBox="0 0 24 24">
-              <path d="M6 5h4v14H6zm8 0h4v14h-4z" />
-            </svg>
-          </button>
+    <div class="glass-gold rounded-2xl px-4 py-3 shadow-[0_14px_40px_rgba(0,0,0,0.5)] flex items-center justify-between gap-3">
+      <!-- Play/Pause + Эквалайзер + Название -->
+      <div class="flex items-center gap-3 min-w-0 flex-1">
+        <button
+          id="play-pause-btn"
+          type="button"
+          aria-label="Воспроизвести или поставить на паузу"
+          class="w-9 h-9 shrink-0 rounded-full bg-gold/20 border border-gold/45 text-gold flex items-center justify-center hover:bg-gold/30 transition-colors"
+        >
+          <svg id="icon-play" class="w-4 h-4 ml-0.5" fill="currentColor" viewBox="0 0 24 24">
+            <path d="M8 5v14l11-7z" />
+          </svg>
+          <svg id="icon-pause" class="w-4 h-4 hidden" fill="currentColor" viewBox="0 0 24 24">
+            <path d="M6 5h4v14H6zm8 0h4v14h-4z" />
+          </svg>
+        </button>
 
-          <div id="eq-bars" class="flex items-end gap-[3px] h-5 shrink-0" aria-hidden="true">
-            <span class="eq-bar"></span>
-            <span class="eq-bar"></span>
-            <span class="eq-bar"></span>
-            <span class="eq-bar"></span>
-          </div>
-
-          <div class="min-w-0 flex-1">
-            <p id="track-title" class="text-xs font-medium text-ivory truncate">
-              Imagine Dragons — Dream
-            </p>
-            <p id="track-status" class="text-[10px] text-gold/80 truncate">
-              Файл: dream.mp3
-            </p>
-          </div>
+        <div id="eq-bars" class="flex items-end gap-[3px] h-5 shrink-0" aria-hidden="true">
+          <span class="eq-bar"></span>
+          <span class="eq-bar"></span>
+          <span class="eq-bar"></span>
+          <span class="eq-bar"></span>
         </div>
 
-        <!-- Громкость -->
-        <div class="flex items-center gap-2 shrink-0">
-          <input
-            id="volume-slider"
-            type="range"
-            min="0"
-            max="1"
-            step="0.02"
-            value="0.6"
-            aria-label="Громкость"
-            class="gold-slider w-16 sm:w-20"
-          />
+        <div class="min-w-0 flex-1">
+          <p id="track-title" class="text-xs font-medium text-ivory truncate">
+            Imagine Dragons — Dream
+          </p>
+          <p id="track-status" class="text-[10px] text-gold/80 truncate">
+            Файл: dream.mp3
+          </p>
         </div>
       </div>
 
-      <!-- Кнопка локального теста MP3 + ссылка на YouTube -->
-      <div class="flex flex-wrap items-center justify-between gap-2 border-t border-ivory/10 pt-2">
-        <button
-          id="local-audio-btn"
-          type="button"
-          class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-gold/15 border border-gold/35 text-[10px] uppercase tracking-[0.12em] text-gold hover:bg-gold/25 transition-colors"
-        >
-          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M12 4v12m0-12l-4 4m4-4l4 4" />
-          </svg>
-          <span>Выбрать MP3 для теста</span>
-        </button>
-        <input id="local-audio-input" type="file" accept="audio/*" class="hidden" />
-
-        <a
-          id="youtube-song-link"
-          href="https://www.youtube.com/watch?v=I95DK4rUpMw"
-          target="_blank"
-          rel="noopener noreferrer"
-          class="inline-flex items-center gap-1 text-[10px] uppercase tracking-[0.12em] text-ivory/70 hover:text-gold transition-colors"
-        >
-          <span>YouTube</span>
-          <span>↗</span>
-        </a>
+      <!-- Громкость -->
+      <div class="flex items-center gap-2 shrink-0">
+        <input
+          id="volume-slider"
+          type="range"
+          min="0"
+          max="1"
+          step="0.02"
+          value="0.6"
+          aria-label="Громкость"
+          class="gold-slider w-16 sm:w-20"
+        />
       </div>
     </div>
   </header>
@@ -704,7 +676,6 @@
     const CONFIG = {
       introSubtitle: "Маленькая история в одном окне",
       audioFile: "dream.mp3",
-      youtubeSongUrl: "https://www.youtube.com/watch?v=I95DK4rUpMw",
       frostMessage: "Хорошо, что в этом мире есть люди, с которыми просто тепло молчать и легко смеяться. С Новым годом.",
       wishBanner: {
         kicker: "Загадано • 2027",
@@ -806,7 +777,6 @@
     // Рендер текстовых блоков из CONFIG
     document.getElementById("intro-subtitle").textContent = CONFIG.introSubtitle;
     document.getElementById("frost-hidden-text").textContent = CONFIG.frostMessage;
-    document.getElementById("youtube-song-link").href = CONFIG.youtubeSongUrl;
     document.getElementById("letter-greeting").textContent = CONFIG.letterConfig.greeting;
     document.getElementById("letter-signature").textContent = CONFIG.letterConfig.signature;
     document.querySelector("#fireworks-btn span").textContent = CONFIG.letterConfig.buttonText;
@@ -1054,11 +1024,10 @@
       if (e.target === videoModal) closeVideoModal();
     });
 
-    // Аудиоплеер: локальный MP3 (по CONFIG.audioFile или через кнопку выбора файла) + мягкий перезвон
+    // Аудиоплеер: локальный MP3 по CONFIG.audioFile + мягкий перезвон
     let audioCtx = null;
     let masterGain = null;
     let audioEl = null;
-    let objectUrl = null;
     let isPlaying = false;
     let volume = 0.6;
 
@@ -1067,7 +1036,6 @@
     const iconPause = document.getElementById("icon-pause");
     const trackStatus = document.getElementById("track-status");
     const volumeSlider = document.getElementById("volume-slider");
-    const localAudioInput = document.getElementById("local-audio-input");
 
     function buildAudioUrl(fileName) {
       const clean = (fileName || "").trim();
@@ -1124,7 +1092,7 @@
       trackStatus.textContent = `Файл: ${label}`;
 
       audioEl.addEventListener("error", () => {
-        trackStatus.textContent = `Файл ${label} не найден — нажми «Выбрать MP3 для теста»`;
+        trackStatus.textContent = `Файл ${label} не найден`;
         setPlayingUI(false);
       });
 
@@ -1150,19 +1118,6 @@
     document.getElementById("play-pause-btn").addEventListener("click", () => {
       if (isPlaying) pauseAudio();
       else startAudio();
-    });
-
-    document.getElementById("local-audio-btn").addEventListener("click", () => {
-      localAudioInput.click();
-    });
-
-    localAudioInput.addEventListener("change", (e) => {
-      const file = e.target.files && e.target.files[0];
-      if (!file) return;
-      if (objectUrl) URL.revokeObjectURL(objectUrl);
-      objectUrl = URL.createObjectURL(file);
-      CONFIG.audioFile = file.name;
-      setupAudioElement(objectUrl, file.name);
     });
 
     volumeSlider.addEventListener("input", (e) => {
