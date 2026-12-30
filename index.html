@@ -503,6 +503,19 @@
         <p class="text-xs sm:text-sm text-ivory/65 max-w-lg mx-auto leading-relaxed">
           Нажми на карточку😜
         </p>
+        <div class="mt-6 flex flex-wrap items-center justify-center gap-3">
+          <button
+            id="upload-photos-btn"
+            type="button"
+            class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full glass-gold text-[11px] uppercase tracking-[0.18em] text-gold hover:bg-gold/20 transition-colors"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M12 4v12m0-12l-4 4m4-4l4 4" />
+            </svg>
+            <span>Загрузить свои фото для теста</span>
+          </button>
+          <input id="local-photos-input" type="file" accept="image/*" multiple class="hidden" />
+        </div>
       </div>
 
       <div id="polaroid-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8 sm:gap-6 items-stretch"></div>
