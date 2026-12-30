@@ -420,6 +420,34 @@
         </div>
       </div>
 
+      <!-- Кнопка локального теста MP3 + ссылка на YouTube -->
+      <div class="flex flex-wrap items-center justify-between gap-2 border-t border-ivory/10 pt-2">
+        <button
+          id="local-audio-btn"
+          type="button"
+          class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-gold/15 border border-gold/35 text-[10px] uppercase tracking-[0.12em] text-gold hover:bg-gold/25 transition-colors"
+        >
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M12 4v12m0-12l-4 4m4-4l4 4" />
+          </svg>
+          <span>Выбрать MP3 для теста</span>
+        </button>
+        <input id="local-audio-input" type="file" accept="audio/*" class="hidden" />
+
+        <a
+          id="youtube-song-link"
+          href="https://www.youtube.com/watch?v=I95DK4rUpMw"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="inline-flex items-center gap-1 text-[10px] uppercase tracking-[0.12em] text-ivory/70 hover:text-gold transition-colors"
+        >
+          <span>YouTube</span>
+          <span>↗</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
   <!-- Основной контент -->
   <main class="relative z-10 w-full max-w-5xl mx-auto px-5 sm:px-8 pt-24 sm:pt-28 pb-32">
 
